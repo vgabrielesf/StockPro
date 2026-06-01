@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockPro - Gestão de Estoque</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-section">
+                <h1><i class="fas fa-boxes"></i> StockPro</h1>
+                <p class="version">v2.0 Web</p>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-screen="dashboard">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-screen="estoque">
+                    <i class="fas fa-warehouse"></i>
+                    <span>Estoque</span>
+                </a>
+                <a href="#" class="nav-item" data-screen="kits">
+                    <i class="fas fa-cube"></i>
+                    <span>Kits</span>
+                </a>
+                <a href="#" class="nav-item" data-screen="pedidos">
+                    <i class="fas fa-cart-shopping"></i>
+                    <span>Pedidos</span>
+                </a>
+                <a href="#" class="nav-item" data-screen="obras">
+                    <i class="fas fa-building"></i>
+                    <span>Obras</span>
+                </a>
+                <a href="#" class="nav-item" data-screen="relatorios">
+                    <i class="fas fa-file-pdf"></i>
+                    <span>Relatórios</span>
+                </a>
+                <a href="#" class="nav-item" data-screen="financeiro">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Financeiro</span>
+                </a>
+                <a href="#" class="nav-item" data-screen="categorias">
+                    <i class="fas fa-tags"></i>
+                    <span>Categorias</span>
+                </a>
+                <a href="#" class="nav-item" data-screen="config">
+                    <i class="fas fa-cog"></i>
+                    <span>Configurações</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2 id="pageTitle">Dashboard</h2>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <input type="text" placeholder="Buscar produtos..." id="globalSearch">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="user-profile">
+                        <img src="https://ui-avatars.com/api/?name=User&background=2d7a3e" alt="User">
+                        <span id="userName">Usuário</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Screen Container -->
+            <div class="screen-container">
+                <!-- Dashboard Screen -->
+                <section id="dashboard" class="screen active">
+                    <div class="dashboard-grid">
+                        <!-- Statistics Cards -->
+                        <div class="stats-row">
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background: #2d7a3e;">
+                                    <i class="fas fa-boxes"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <p class="stat-label">Total de Produtos</p>
+                                    <h3 id="totalProdutos">0</h3>
+                                </div>
+                            </div>
+
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background: #ff6b6b;">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <p class="stat-label">Produtos em Falta</p>
+                                    <h3 id="produtosEmFalta">0</h3>
+                                </div>
+                            </div>
+
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background: #4ecdc4;">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <p class="stat-label">Total de Pedidos</p>
+                                    <h3 id="totalPedidos">0</h3>
+                                </div>
+                            </div>
+
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background: #ffa502;">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <p class="stat-label">Valor Total Estoque</p>
+                                    <h3 id="valorEstoque">R$ 0</h3>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Charts Row -->
+                        <div class="charts-row">
+                            <div class="chart-container">
+                                <h3>Movimentações (últimos 7 dias)</h3>
+                                <canvas id="movimentacoesChart"></canvas>
+                            </div>
+                            <div class="chart-container">
+                                <h3>Top 5 Produtos</h3>
+                                <div id="topProdutos" class="products-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Estoque Screen -->
+                <section id="estoque" class="screen">
+                    <div class="page-header">
+                        <h2>Gestão de Estoque</h2>
+                        <button class="btn btn-primary" id="novaoProdutoBtn">
+                            <i class="fas fa-plus"></i> Novo Produto
+                        </button>
+                    </div>
+
+                    <div class="filters-bar">
+                        <input type="text" placeholder="Filtrar por nome..." id="filtroNome" class="filter-input">
+                        <select id="filtroCategoria" class="filter-select">
+                            <option value="">Todas as categorias</option>
+                        </select>
+                        <button class="btn btn-secondary" id="filtrarBtn">
+                            <i class="fas fa-filter"></i> Filtrar
+                        </button>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Produto</th>
+                                    <th>Categoria</th>
+                                    <th>Quantidade</th>
+                                    <th>Mínimo</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="estoqueTbody">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 20px;">
+                                        <i class="fas fa-spinner fa-spin"></i> Carregando...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Kits Screen -->
+                <section id="kits" class="screen">
+                    <div class="page-header">
+                        <h2>Gestão de Kits</h2>
+                        <button class="btn btn-primary" id="novoKitBtn">
+                            <i class="fas fa-plus"></i> Novo Kit
+                        </button>
+                    </div>
+                    <div id="kitsContainer" class="cards-grid">
+                        <!-- Kits will be loaded here -->
+                    </div>
+                </section>
+
+                <!-- Pedidos Screen -->
+                <section id="pedidos" class="screen">
+                    <div class="page-header">
+                        <h2>Gestão de Pedidos</h2>
+                        <button class="btn btn-primary" id="novoPedidoBtn">
+                            <i class="fas fa-plus"></i> Novo Pedido
+                        </button>
+                    </div>
+                    <div id="pedidosContainer" class="cards-grid">
+                        <!-- Pedidos will be loaded here -->
+                    </div>
+                </section>
+
+                <!-- Obras Screen -->
+                <section id="obras" class="screen">
+                    <div class="page-header">
+                        <h2>Gestão de Obras</h2>
+                        <button class="btn btn-primary" id="novaObraBtn">
+                            <i class="fas fa-plus"></i> Nova Obra
+                        </button>
+                    </div>
+                    <div id="obrasContainer" class="cards-grid">
+                        <!-- Obras will be loaded here -->
+                    </div>
+                </section>
+
+                <!-- Relatórios Screen -->
+                <section id="relatorios" class="screen">
+                    <div class="page-header">
+                        <h2>Relatórios</h2>
+                    </div>
+                    <div class="reports-grid">
+                        <button class="report-card" id="relatorioEstoque">
+                            <i class="fas fa-warehouse"></i>
+                            <h3>Estoque</h3>
+                            <p>Relatório completo de estoque</p>
+                        </button>
+                        <button class="report-card" id="relatorioPedidos">
+                            <i class="fas fa-shopping-cart"></i>
+                            <h3>Pedidos</h3>
+                            <p>Histórico de pedidos</p>
+                        </button>
+                        <button class="report-card" id="relatorioMovimentacoes">
+                            <i class="fas fa-arrows-alt"></i>
+                            <h3>Movimentações</h3>
+                            <p>Entrada e saída de produtos</p>
+                        </button>
+                        <button class="report-card" id="relatorioObras">
+                            <i class="fas fa-building"></i>
+                            <h3>Obras</h3>
+                            <p>Relatório de obras</p>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Financeiro Screen -->
+                <section id="financeiro" class="screen">
+                    <div class="page-header">
+                        <h2>Financeiro</h2>
+                    </div>
+                    <div id="financeiroContainer">
+                        <!-- Financial data will be loaded here -->
+                    </div>
+                </section>
+
+                <!-- Categorias Screen -->
+                <section id="categorias" class="screen">
+                    <div class="page-header">
+                        <h2>Categorias</h2>
+                        <button class="btn btn-primary" id="novaCategoriaBtnx">
+                            <i class="fas fa-plus"></i> Nova Categoria
+                        </button>
+                    </div>
+                    <div id="categoriasContainer" class="cards-grid">
+                        <!-- Categorias will be loaded here -->
+                    </div>
+                </section>
+
+                <!-- Configurações Screen -->
+                <section id="config" class="screen">
+                    <div class="page-header">
+                        <h2>Configurações</h2>
+                    </div>
+                    <div class="config-container">
+                        <div class="config-section">
+                            <h3>Preferências de Tema</h3>
+                            <label>
+                                <input type="checkbox" id="darkMode" checked>
+                                Modo Escuro
+                            </label>
+                        </div>
+                        <div class="config-section">
+                            <h3>Dados</h3>
+                            <button class="btn btn-secondary" id="exportarDados">
+                                <i class="fas fa-download"></i> Exportar Dados
+                            </button>
+                            <button class="btn btn-secondary" id="importarDados">
+                                <i class="fas fa-upload"></i> Importar Dados
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for adding/editing products -->
+    <div id="produtoModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="produtoModalTitle">Novo Produto</h2>
+            <form id="produtoForm">
+                <input type="hidden" id="produtoId">
+                <div class="form-group">
+                    <label>Nome do Produto*</label>
+                    <input type="text" id="produtoNome" required>
+                </div>
+                <div class="form-group">
+                    <label>Categoria*</label>
+                    <select id="produtoCategoria" required></select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Quantidade*</label>
+                        <input type="number" id="produtoQtd" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantidade Mínima*</label>
+                        <input type="number" id="produtoMinimo" min="0" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Foto (URL)</label>
+                    <input type="url" id="produtoFoto">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('produtoModal')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast" class="toast"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.5.0/firebase-auth.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
